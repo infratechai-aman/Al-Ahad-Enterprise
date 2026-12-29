@@ -158,7 +158,7 @@ aside > .button { padding: 10px 13px; margin: 0 4px 22px; justify-content: flex-
 kbd { font: inherit; font-size: 12px; opacity: .78; margin-left: auto; }
 aside nav { display: flex; flex: 1; flex-direction: column; gap: 4px; }
 nav a { color: var(--muted); display: flex; align-items: center; }
-aside nav a { gap: 12px; font-size: 15px; padding: 12px; border-radius: 10px; }
+aside nav a { gap: 12px; white-space: nowrap; font-size: 15px; padding: 12px; border-radius: 10px; }
 aside .lucide { width: 20px; height: 20px; }
 aside nav a:last-child { margin-top: auto; }
 aside nav a small { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; margin-left: auto; }
