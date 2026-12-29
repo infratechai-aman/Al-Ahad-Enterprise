@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Download, MessageCircle, Printer, ReceiptText } from 'lucide-react'
 import type { Share } from '../../shared/types.ts'
 import { inr } from '../../shared/format.ts'
@@ -95,11 +96,15 @@ export function Documents({ path, number, receipt }: { path: string; number: str
 
 export function QR({ amount, note }: { amount: number; note: string }) {
   const { business } = useSession()
-  const [failed, setFailed] = useState(false)
-  if (!business.upiId || amount <= 0) return null
+  const shown = !!business.upiId && amount > 0
+  const { data, isError, refetch } = useQuery({
+    queryKey: ['/upi-qr', business.upiId, business.name, amount, note], enabled: shown,
+    queryFn: async () => 'data:image/svg+xml,' + encodeURIComponent(await (await downloadBlob('/api/upi-qr' + queryString({ amount, note }))).text()),
+  })
+  if (!shown) return null
   return <figure className="qr">
-    {failed ? <Button onClick={() => setFailed(false)}>Retry QR code</Button> :
-      <img alt={'Scan to pay ' + inr(amount)} src={'/api/upi-qr' + queryString({ amount, note })} width={164} height={164} onError={() => setFailed(true)}/>}
+    {isError ? <Button onClick={() => void refetch()}>Retry QR code</Button> :
+      <img alt={'Scan to pay ' + inr(amount)} src={data} width={164} height={164}/>}
     <figcaption>{business.upiId} · {inr(amount)}</figcaption>
   </figure>
 }

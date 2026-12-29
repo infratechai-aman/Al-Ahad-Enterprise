@@ -18,8 +18,8 @@ const qrQuery = z.object({
   note: z.string().trim().max(140).default(''),
 });
 
-function pdf(data: Buffer, number: string, download?: string) {
-  return new Response(new Uint8Array(data), { headers: {
+function pdf(data: Uint8Array<ArrayBuffer>, number: string, download?: string) {
+  return new Response(data, { headers: {
     'Content-Type': 'application/pdf',
     'Content-Disposition': (download === '1' ? 'attachment' : 'inline') + '; filename="' + pdfName(number) + '"',
     'Cache-Control': 'private, no-store',

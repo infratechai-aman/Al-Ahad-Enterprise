@@ -287,6 +287,7 @@ td button { position: relative; }
   pointer-events: none;
 }
 .toast:empty { display: none; }
+.demo { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
 .offline { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
 dialog {
   background: transparent;

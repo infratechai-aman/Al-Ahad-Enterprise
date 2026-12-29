@@ -7,17 +7,8 @@ import { rootCertificates } from 'node:tls';
 import { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
 import type { Config, Db, Tx } from './context.ts';
+import { embedded, parsers } from './engine.ts';
 
-function int8(value: string) {
-  const n = Number(value);
-  if (!Number.isSafeInteger(n)) throw new RangeError('Integer exceeds safe range');
-  return n;
-}
-const parsers = {
-  20: int8,
-  1082: (value: string) => value,
-  1184: (value: string) => new Date(value).toISOString(),
-};
 for (const [oid, parse] of Object.entries(parsers)) pg.types.setTypeParser(Number(oid), parse);
 
 async function migrate(db: Db) {
@@ -39,26 +30,6 @@ async function migrate(db: Db) {
     await db.close();
     throw error;
   }
-}
-
-function embedded(engine: PGlite, unlock?: () => Promise<void>): Db {
-  return {
-    storage: 'local',
-    async query<T>(sql: string, params?: unknown[]) {
-      return (await engine.query<T>(sql, params)).rows;
-    },
-    transaction(fn, options) {
-      return engine.transaction(async client => {
-        if (options?.isolation) await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
-        return fn({ async query<T>(sql: string, params?: unknown[]) {
-          return (await client.query<T>(sql, params)).rows;
-        } });
-      });
-    },
-    async close() {
-      try { await engine.close(); } finally { await unlock?.(); }
-    },
-  };
 }
 
 export function openMemoryDb(): Promise<Db> {

@@ -25,6 +25,14 @@ npm run demo
 
 `http://localhost:4101` kholein. Login `data-demo/DEMO-LOGIN.txt` mein milega. Demo ka data asli dukaan se bilkul alag rehta hai.
 
+### Online demo (Vercel)
+
+GitHub par push karte hi Vercel demo ko live kar deta hai. Isme server ya database nahi chahiye: poora software dekhne wale ke browser mein, sample data ke saath chalta hai.
+
+- Jo bhi likhein woh sirf usi browser mein rehta hai aur page refresh karte hi hat jaata hai. **Asli hisaab ismein na rakhein.**
+- Sign in, password aur backup demo mein nahi hain. Woh asli software mein hain.
+- Computer par dekhne ke liye `npm run build:demo` chalayein; files `dist-demo` folder mein banti hain.
+
 ## Roz ka kaam
 
 - **New sale** (computer par `N` dabayein): variety ka naam likhein, Enter, quantity likhein, Enter. Bill save hote hi stock apne aap kam hota hai, aur jis batch ki expiry pehle hai wahi pehle nikalta hai.

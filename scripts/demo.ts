@@ -30,7 +30,7 @@ const stock = [
 const customers = ['Noor Dry Fruits', 'Ayesha Begum', 'New Market Grocers', 'Rafiq Ali',
   'Green Basket', 'Samira Khan', 'Park Street Sweets', 'Imran Ahmed', 'Kolkata Provisions', 'Zoya Rahman'];
 
-export async function seedDemo(db: Db, loginPath: string) {
+export async function seedDemo(db: Db, saveLogin: (text: string) => Promise<void>) {
   const today = todayIST();
   const first = addDays(today,-119);
   let state = 4101;
@@ -112,7 +112,7 @@ export async function seedDemo(db: Db, loginPath: string) {
       await saveExpense(tx,{ date,category: day % 10 ? 'Packaging' : 'Transport',amount: (350+choose(550))*100,
         mode: 'cash',paidTo: day % 10 ? 'Bengal Paper House' : 'City Carriers',note: '' },owner.id);
     }
-    await writeFile(loginPath,'Username: ' + username + '\nPassword: ' + password + '\n',{ mode: 0o600 });
+    await saveLogin('Username: ' + username + '\nPassword: ' + password + '\n');
   });
 }
 
@@ -125,7 +125,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const db = await openDb(config);
     try {
-      await seedDemo(db,login);
+      await seedDemo(db,text => writeFile(login,text,{ mode: 0o600 }));
       console.log('Demo sign-in saved in ' + login);
       await startServer(config,db);
     } catch (error) { await db.close(); throw error; }

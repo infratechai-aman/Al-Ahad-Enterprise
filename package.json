@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node scripts/dev.ts",
     "build": "vite build",
+    "build:demo": "node scripts/build-demo.ts",
     "start": "node server/index.ts",
     "launch": "node scripts/launch.ts",
     "demo": "node scripts/demo.ts",

@@ -181,7 +181,7 @@ function settlement(p: Paper, bill: Invoice, seller: Business, business: Busines
   p.y = Math.max(end, p.y) + 17;
 }
 
-export async function invoicePdf(bill: Invoice, seller: Business, business: Business): Promise<Buffer> {
+export async function invoicePdf(bill: Invoice, seller: Business, business: Business): Promise<Uint8Array<ArrayBuffer>> {
   const p = new Paper(title(seller) + ' ' + bill.number);
   p.header = () => header(p, bill, seller);
   p.header();
@@ -223,7 +223,7 @@ function rollHeader(p: Paper, seller: Business, name: string, number: string, da
   p.y += 6;
 }
 
-export async function receiptPdf(bill: Invoice, seller: Business, business: Business): Promise<Buffer> {
+export async function receiptPdf(bill: Invoice, seller: Business, business: Business): Promise<Uint8Array<ArrayBuffer>> {
   const p = new Paper(bill.number, true);
   rollHeader(p, seller, title(seller), bill.number, bill.date, bill.customerName, bill.cancelled ? 'CANCELLED' : '');
   for (const l of bill.lines) {
@@ -249,7 +249,7 @@ export async function receiptPdf(bill: Invoice, seller: Business, business: Busi
   return p.finish();
 }
 
-export async function paymentPdf(payment: Payment, business: Business): Promise<Buffer> {
+export async function paymentPdf(payment: Payment, business: Business): Promise<Uint8Array<ArrayBuffer>> {
   const p = new Paper(payment.receiptNo, true);
   const refund = payment.direction === 'out';
   rollHeader(p, business, refund ? 'Refund receipt' : 'Payment receipt', payment.receiptNo, payment.date,

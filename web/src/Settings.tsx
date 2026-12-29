@@ -165,14 +165,14 @@ export default function Settings() {
   const { busy, run, error, toast } = useAction()
   const close = () => setSheet('')
   if (owner && params.get('view') === 'team') return <Team/>
-  if (owner && params.get('view') === 'backups') return <Backups/>
+  if (owner && storage !== 'demo' && params.get('view') === 'backups') return <Backups/>
   return <Page title="Settings">
     {owner && <Section title={business.name}>
       <List>
         <Row title="Business and GST" detail={business.gstin || 'Not registered for GST'} value={<ChevronRight/>} onClick={() => setSheet('business')}/>
         <Row title="Invoices and UPI" detail={business.upiId} value={<ChevronRight/>} onClick={() => setSheet('invoices')}/>
         <Row title="Team" value={<ChevronRight/>} to="/settings?view=team"/>
-        <Row title="Backups" detail={storage === 'cloud' ? 'Cloud database' : 'Local database'} value={<ChevronRight/>} to="/settings?view=backups"/>
+        {storage !== 'demo' && <Row title="Backups" detail={storage === 'cloud' ? 'Cloud database' : 'Local database'} value={<ChevronRight/>} to="/settings?view=backups"/>}
       </List>
     </Section>}
     <Section title="Appearance">
@@ -185,8 +185,8 @@ export default function Settings() {
     <Section title="Account">
       <List>
         <Row title={user.name} detail={user.username} value={titleCase(user.role)}/>
-        <Row title="Change password" value={<ChevronRight/>} onClick={() => setSheet('password')}/>
-        <Row title="Sign out" onClick={() => setSheet('logout')}/>
+        {storage !== 'demo' && <Row title="Change password" value={<ChevronRight/>} onClick={() => setSheet('password')}/>}
+        {storage !== 'demo' && <Row title="Sign out" onClick={() => setSheet('logout')}/>}
       </List>
     </Section>
     {owner && (sheet === 'business' || sheet === 'invoices') && <BusinessForm invoices={sheet === 'invoices'} close={close}/>}

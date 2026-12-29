@@ -1,8 +1,7 @@
-import { createRequire } from 'node:module';
 import PDFDocument from 'pdfkit';
 import QRCode from 'qrcode';
+import { fonts } from './fonts.ts';
 
-const resolve = createRequire(import.meta.url).resolve;
 const ink = '#24211D';
 export const muted = '#6B645A';
 export const danger = '#A63A2B';
@@ -24,7 +23,8 @@ export interface Cell {
 type Draw = () => void;
 
 export class Paper {
-  private doc = new PDFDocument({ autoFirstPage: false, margin: 0 });
+  // No default font: a browser does not have the built-in Helvetica.
+  private doc = new PDFDocument({ autoFirstPage: false, margin: 0, font: '' });
   private pages: Draw[][] = [[]];
   readonly width: number;
   readonly margin: number;
@@ -41,10 +41,7 @@ export class Paper {
     this.margin = roll ? 12 : 42;
     this.limit = roll ? 14340 : 790;
     this.y = this.margin;
-    for (const weight of ['400Regular', '600SemiBold']) {
-      this.doc.registerFont('Inter' + weight, resolve('@expo-google-fonts/inter/' + weight + '/Inter_' + weight + '.ttf'));
-      this.doc.registerFont('Noto' + weight, resolve('@expo-google-fonts/noto-sans-devanagari/' + weight + '/NotoSansDevanagari_' + weight + '.ttf'));
-    }
+    for (const [name, font] of Object.entries(fonts)) this.doc.registerFont(name, font);
   }
 
   get span() { return this.width - 2 * this.margin; }
@@ -172,13 +169,13 @@ export class Paper {
     }
   }
 
-  async finish(): Promise<Buffer> {
+  async finish(): Promise<Uint8Array<ArrayBuffer>> {
     const doc = this.doc;
-    const chunks: Buffer[] = [];
-    const result = new Promise<Buffer>((resolve, reject) => {
+    const chunks: BlobPart[] = [];
+    const result = new Promise<ArrayBuffer>((resolve, reject) => {
       doc.on('data', chunk => chunks.push(chunk));
       doc.on('error', reject);
-      doc.on('end', () => resolve(Buffer.concat(chunks)));
+      doc.on('end', () => resolve(new Blob(chunks).arrayBuffer()));
     });
     for (const [index, page] of this.pages.entries()) {
       const height = !this.roll ? 841.89 : index === this.page - 1 ? Math.ceil(this.y + this.margin) : 14400;
@@ -191,6 +188,6 @@ export class Paper {
       }
     }
     doc.end();
-    return result;
+    return new Uint8Array(await result);
   }
 }

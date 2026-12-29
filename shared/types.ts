@@ -47,7 +47,7 @@ export interface Business {
 export type Session =
   | { state: 'setup'; needsSetupToken: boolean }
   | { state: 'signed_out'; businessName: string }
-  | { state: 'signed_in'; user: User; business: Business; storage: 'cloud' | 'local'; publicUrl: string | null };
+  | { state: 'signed_in'; user: User; business: Business; storage: 'cloud' | 'local' | 'demo'; publicUrl: string | null };
 
 export interface SetupInput { name: string; username: string; password: string; businessName: string; setupToken?: string }
 export interface LoginInput { username: string; password: string }

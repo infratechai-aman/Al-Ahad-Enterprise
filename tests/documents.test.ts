@@ -42,7 +42,8 @@ const payment: Payment = {
   allocations: [{ invoiceId: 'sale', invoiceNumber: 'AAE/26-27/0001', amount: 10000 }],
 };
 
-async function save(name: string, data: Buffer) {
+async function save(name: string, file: Uint8Array) {
+  const data = Buffer.from(file);
   expect(data.subarray(0, 5).toString()).toBe('%PDF-');
   const source = data.toString('latin1');
   expect(source).toContain('Inter');
@@ -68,7 +69,7 @@ describe('customer documents', () => {
       const data = await invoicePdf(bill, shop, shop);
       const pages = await save('forty-lines', data);
       expect(pages).toHaveLength(3);
-      expect(data.toString('latin1')).toContain('NotoSansDevanagari');
+      expect(Buffer.from(data).toString('latin1')).toContain('NotoSansDevanagari');
       for (const box of pages) expect(box).toEqual([595.28, 841.89]);
       const labels = draw.mock.calls.map(([text]) => text);
       expect(labels.filter(t => t === 'Tax Invoice')).toHaveLength(pages.length);

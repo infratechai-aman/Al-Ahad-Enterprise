@@ -7,16 +7,9 @@ import { authenticate } from './auth.ts';
 import { HttpError } from './context.ts';
 import type { AppEnv, Deps } from './context.ts';
 import { sessionRoutes } from './routes/session.ts';
-import { settingsRoutes } from './routes/settings.ts';
-import { userRoutes } from './routes/users.ts';
-import { productRoutes } from './routes/products.ts';
-import { customerRoutes } from './routes/customers.ts';
-import { invoiceRoutes } from './routes/invoices.ts';
-import { paymentRoutes } from './routes/payments.ts';
-import { expenseRoutes } from './routes/expenses.ts';
-import { reportRoutes } from './routes/reports.ts';
 import { backupRoutes } from './routes/backups.ts';
-import { documentRoutes, publicRoutes } from './routes/documents.ts';
+import { publicRoutes } from './routes/documents.ts';
+import { onError, shopRoutes } from './shop.ts';
 
 const anonymous = new Set(['/api/login', '/api/setup', '/api/health', '/api/session']);
 const limit = (maxSize: number) => bodyLimit({ maxSize, onError: () => {
@@ -37,16 +30,7 @@ export function createApp(deps: Deps): Hono {
     },
     xFrameOptions: 'DENY', referrerPolicy: 'no-referrer',
   }));
-  app.onError((error, c) => {
-    if (error instanceof HttpError) {
-      const { code, message, fields } = error;
-      return c.json({ error: { code, message, fields } }, error.status);
-    }
-    if ('code' in error && error.code === '23505')
-      return c.json({ error: { code: 'duplicate', message: 'This entry already exists. Choose a different name or number.' } }, 409);
-    console.error(`${c.req.method} ${c.req.path} failed:`, error.stack ?? error.message);
-    return c.json({ error: { code: 'server_error', message: 'Something went wrong. Please try again.' } }, 500);
-  });
+  app.onError(onError);
   api.use('*', async (c, next) => {
     c.header('Cache-Control', 'no-store');
     const write = !['GET', 'HEAD', 'OPTIONS'].includes(c.req.method);
@@ -72,10 +56,7 @@ export function createApp(deps: Deps): Hono {
     await db.query('SELECT 1');
     return c.json({ ok: true, db: db.storage });
   });
-  for (const routes of [sessionRoutes, userRoutes, settingsRoutes, productRoutes, customerRoutes,
-    invoiceRoutes, paymentRoutes, expenseRoutes, documentRoutes, reportRoutes, backupRoutes]) {
-    api.route('/', routes(deps));
-  }
+  for (const routes of [sessionRoutes, shopRoutes, backupRoutes]) api.route('/', routes(deps));
   app.route('/api', api);
   app.route('/', publicRoutes(deps));
   app.all('/api/*', () => { throw new HttpError(404, 'not_found', 'This page could not be found.'); });

@@ -28,6 +28,10 @@ export function check(fields: Record<string, string>) {
   if (Object.keys(fields).length) throw new Problem('Check the highlighted fields.', fields)
 }
 
+/** True in the build that shows sample data without a server. */
+export const demo = import.meta.env.MODE === 'demo'
+const send = demo ? (await import('./demo/client.ts')).send : (url: string, init: RequestInit) => fetch(url, init)
+
 type Params = Record<string, string | number | undefined>
 export function queryString(params: Params) {
   const query = new URLSearchParams()
@@ -46,7 +50,7 @@ async function request(url: string, method: string, body?: unknown, signal?: Abo
   let response: Response
   try {
     const file = body instanceof Blob
-    response = await fetch(url, {
+    response = await send(url, {
       method, signal, mode: 'same-origin',
       headers: method === 'GET' ? {} : { 'Content-Type': file ? 'application/gzip' : 'application/json' },
       body: method === 'GET' ? undefined : file ? body : JSON.stringify(body ?? {}),

@@ -5,7 +5,7 @@ import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, use
 import { QueryClientProvider } from '@tanstack/react-query'
 import { ChartNoAxesCombined, ChevronRight, CirclePlus, Ellipsis, House, Package, Plus, ReceiptText,
   Settings as Gear, ShoppingBag, UsersRound, Wallet } from 'lucide-react'
-import { api, cache, changeSession, SessionContext, ToastContext, useAction, useData, useSession } from './api.ts'
+import { api, cache, changeSession, demo, SessionContext, ToastContext, useAction, useData, useSession } from './api.ts'
 import type { Session } from '../../shared/types.ts'
 import { Button, Data, EmptyState, Field, Form, List, Loading, Page, Row, useFields } from './ui.tsx'
 import './style.css'
@@ -97,7 +97,7 @@ function Shell() {
       <nav aria-label="Main">{nav.map(([path, label, Icon]) =>
         <NavLink key={path} to={path}><Icon/>{label}{path === '/settings' && <small>{user.name}</small>}</NavLink>)}</nav>
     </aside>
-    <main className="content"><Boundary key={pathname}><Suspense fallback={<Loading/>}>
+    <main className="content">{demo && <p className="demo no-print">Demo with sample data. A refresh starts it again.</p>}<Boundary key={pathname}><Suspense fallback={<Loading/>}>
       <Routes>
         <Route index element={<Dashboard/>}/>
         <Route path="sales/new" element={<NewSale key={routeKey}/>}/>
@@ -147,10 +147,13 @@ function App() {
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setToast(''), 4000)
   }}>
-    {offline && <div className="offline" role="status">You’re offline. Reconnect to save changes.</div>}
+    {offline && !demo && <div className="offline" role="status">You’re offline. Reconnect to save changes.</div>}
     {data ? data.state === 'signed_in' ?
       <SessionContext.Provider key={identity} value={data}><Shell/></SessionContext.Provider> :
-      <SignIn key={data.state} session={data}/> : <Data query={session}>{() => null}</Data>}
+      <SignIn key={data.state} session={data}/> : <main className="auth"><div>
+        {demo && <Brand name="Al-Ahad Enterprise"/>}
+        <Data query={session}>{() => null}</Data>
+      </div></main>}
     <div className="toast" role="status">{toast}</div>
   </ToastContext.Provider>
 }
