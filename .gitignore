@@ -1,0 +1,9 @@
+node_modules/
+dist/
+data/
+data-demo/
+backups/
+backups-demo/
+.env
+tests/output/
+*.log
