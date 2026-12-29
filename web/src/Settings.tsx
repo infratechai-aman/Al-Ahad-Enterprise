@@ -160,7 +160,7 @@ export default function Settings() {
   const [params] = useSearchParams()
   const [sheet, setSheet] = useState('')
   const [theme, setTheme] = useState(() => {
-    try { return localStorage.getItem('appearance') || 'system' } catch { return 'system' }
+    try { return localStorage.getItem('appearance') || 'light' } catch { return 'light' }
   })
   const { busy, run, error, toast } = useAction()
   const close = () => setSheet('')

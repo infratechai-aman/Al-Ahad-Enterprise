@@ -3,7 +3,7 @@
   function apply() {
     let mode
     try { mode = localStorage.getItem('appearance') } catch {}
-    const dark = mode === 'dark' || (mode !== 'light' && system.matches)
+    const dark = mode === 'dark' || (mode === 'system' && system.matches) // Light until someone chooses otherwise.
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     document.querySelector('meta[name="theme-color"]').content = dark ? '#161513' : '#F8F5EE'
   }
